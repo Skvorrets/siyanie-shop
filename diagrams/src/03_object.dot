@@ -1,0 +1,11 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; node [shape=plain];
+c [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>anna : Client</u></td></tr><tr><td align="left">login = "client1"<br align='left'/>full_name = "Анна Соколова"<br align="left"/></td></tr></table>>]; o [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>o31 : Order</u></td></tr><tr><td align="left">created_at = 2026-12-12 18:40<br align='left'/>status = новый<br align="left"/></td></tr></table>>]; i1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>: OrderItem</u></td></tr><tr><td align="left">quantity = 2<br align='left'/>price = 2190<br align="left"/></td></tr></table>>]; i2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>: OrderItem</u></td></tr><tr><td align="left">quantity = 1<br align='left'/>price = 590<br align="left"/></td></tr></table>>]; p1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>cream : Product</u></td></tr><tr><td align="left">name = "Крем Toleriane"<br align='left'/>stock = 23<br align="left"/></td></tr></table>>]; p2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f4ecd9"><u>mascara : Product</u></td></tr><tr><td align="left">name = "Тушь Cabaret"<br align='left'/>stock = 59<br align="left"/></td></tr></table>>];
+c -> o [arrowhead=none]; o -> i1 [arrowhead=none]; o -> i2 [arrowhead=none];
+i1 -> p1 [arrowhead=none]; i2 -> p2 [arrowhead=none];
+
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Файловый архив{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Файловый архив проекта</h1>
+  <p>Все файлы выдаются через серверный обработчик <code>/files/&lt;имя&gt;</code> только авторизованным
+    пользователям. Прямой ссылки на папку с файлами нет, просмотр списка файлов папки (листинг) запрещён.
+    Файлы с реализацией криптографических функций: <a href="{{ url_for('get_file', name='crypto_utils.py', view=1) }}">crypto_utils.py</a>,
+    <a href="{{ url_for('get_file', name='app.py', view=1) }}">app.py</a>.</p>
+</section>
+
+{% for section, rows in groups %}
+<section class="card">
+  <h2>{{ loop.index }}. {{ section }}</h2>
+  <div class="scroll">
+  <table class="tbl">
+    <caption>Таблица {{ loop.index }}. {{ section }}</caption>
+    <tr><th>Имя файла</th><th>Описание</th><th>Формат</th><th>Размер</th><th>Дата изменения</th><th>Ссылки</th></tr>
+    {% for f in rows %}
+    <tr>
+      <td>{{ f.name }}</td><td>{{ f.desc }}</td><td>{{ f.ext }}</td><td>{{ f.size }}</td><td>{{ f.date }}</td>
+      <td class="actions">
+        {% if f.exists %}
+          <a href="{{ url_for('get_file', name=f.name, view=1) }}" target="_blank" rel="noopener">Открыть</a> ·
+          <a href="{{ url_for('get_file', name=f.name) }}">Скачать</a>
+        {% else %}<span class="bad">нет файла</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

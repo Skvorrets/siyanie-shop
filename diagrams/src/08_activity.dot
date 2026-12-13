@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320"];
+start [shape=circle, label="", width=0.25, style=filled, fillcolor=black];
+s1 [label="Найти товар (поиск, фильтры)"]; s2 [label="Добавить в корзину"];
+d0 [shape=diamond, label="Хватает\nна складе?", style=filled, fillcolor=white];
+s3 [label="Открыть корзину,\nввести адрес доставки"]; s4 [label="Нажать «Оформить заказ»"];
+d1 [shape=diamond, label="Данные\nкорректны?", style=filled, fillcolor=white];
+d2 [shape=diamond, label="Остатки\nдостаточны?", style=filled, fillcolor=white];
+e1 [label="Показать ошибку"];
+s5 [label="Транзакция: создать заказ,\nсписать остатки,\nочистить корзину"];
+s6 [label="Показать заказ\nв «Мои заказы»"];
+fin [shape=doublecircle, label="", width=0.2, style=filled, fillcolor=black];
+start -> s1 -> s2 -> d0; d0 -> s3 [label="[да]"]; d0 -> e1 [label="[нет]"];
+s3 -> s4 -> d1; d1 -> d2 [label="[да]"]; d1 -> e1 [label="[нет]"];
+d2 -> s5 [label="[да]"]; d2 -> e1 [label="[нет]"]; e1 -> s1 [label="изменить выбор"];
+s5 -> s6 -> fin;
+
+}

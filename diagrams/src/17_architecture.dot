@@ -1,0 +1,12 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320", width=2.6];
+c [label="Звено 1. Клиент\n\nБраузер: HTML5, CSS3, JavaScript\n(адаптивная вёрстка, проверка форм)"];
+s [label="Звено 2. Сервер приложений\n\nPython 3 + Flask\nмаршруты, роли, сессии, CSRF,\nкорзина, заказы, отчёты,\nPBKDF2, AES-256-GCM"];
+d [label="Звено 3. Данные\n\nSQLite (shop.db)\nпараметризованные запросы,\nтранзакции", shape=cylinder];
+c -> s [label="HTTPS\nзапрос / HTML", dir=both]; s -> d [label="SQL", dir=both];
+
+}

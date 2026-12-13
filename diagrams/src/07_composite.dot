@@ -1,0 +1,17 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+subgraph cluster_app { label="Веб-приложение «Сияние»"; style=rounded; color="#3e3320";
+  node [shape=box, style=filled, fillcolor="#f4ecd9"];
+  r [label="router : Flask"]; s [label="sessions : SessionStore"]; o [label="orders : OrderService"];
+  c [label="crypto : CryptoUtils"]; d [label="db : sqlite3.Connection"];
+  r -> s [arrowhead=none, label="сессия"]; r -> o [arrowhead=none, label="заказ"];
+  o -> d [arrowhead=none, label="транзакция"]; s -> d [arrowhead=none]; o -> c [arrowhead=none, label="шифр адреса"];
+}
+p1 [shape=square, label="", width=0.2, style=filled, fillcolor="#3e3320"];
+x [label="Браузер", shape=box];
+x -> p1 [label="порт HTTPS :443", arrowhead=none]; p1 -> r [arrowhead=none];
+
+}

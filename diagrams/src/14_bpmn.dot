@@ -1,0 +1,24 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; newrank=true; node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320"];
+subgraph cluster_k { label="Покупатель"; style=filled; fillcolor="#fbf8f1";
+  ks [shape=circle, label="", width=0.3, style=filled, fillcolor="#c8e6c9"];
+  k1 [label="Выбрать товары,\nположить в корзину"]; k2 [label="Указать адрес,\nоформить заказ"];
+  k3 [label="Получить заказ"]; }
+subgraph cluster_s { label="Система «Сияние»"; style=filled; fillcolor="#f7f2e7";
+  g1 [shape=diamond, label="X", style=filled, fillcolor=white, width=0.4];
+  s1 [label="Проверить остатки"]; s2 [label="Создать заказ,\nсписать остатки"]; s3 [label="Сообщить:\nнет в наличии"];
+  s4 [label="Вернуть товар\nна склад"]; }
+subgraph cluster_m { label="Менеджер"; style=filled; fillcolor="#fbf8f1";
+  m1 [label="Собрать заказ"]; g2 [shape=diamond, label="X", style=filled, fillcolor=white, width=0.4];
+  m2 [label="Передать в доставку"]; m3 [label="Отменить заказ"]; m4 [label="Отметить «выдан»"];
+  me [shape=circle, label="", width=0.3, style=filled, fillcolor="#ef9a9a", penwidth=3]; }
+ks -> k1 -> k2 -> s1 -> g1; g1 -> s2 [label="хватает"]; g1 -> s3 [label="не хватает"]; s3 -> k1;
+s2 -> m1 -> g2; g2 -> m2 [label="всё в наличии"]; g2 -> m3 [label="проблема"];
+m3 -> s4 -> me; m2 -> k3 -> m4 -> me;
+{rank=same; ks; s1; m1}
+
+}

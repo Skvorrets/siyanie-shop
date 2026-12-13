@@ -1,0 +1,16 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; node [shape=component, style=filled, fillcolor="#f4ecd9", color="#3e3320"];
+Browser [label="Браузер\n(HTML, CSS, main.js)"];
+Flask [label="Веб-приложение Flask\n(app.py)"];
+Auth [label="Авторизация\nи сессии"]; Catalog [label="Каталог\nи поиск"]; Orders [label="Корзина\nи заказы"];
+Reports [label="Отчёты"]; Files [label="Обработчик файлов\n/files/<имя>"]; Crypto [label="Криптомодуль\n(crypto_utils.py)"];
+DB [label="СУБД SQLite\n(shop.db)", shape=cylinder];
+Browser -> Flask [label="HTTPS"]; Flask -> {Auth Catalog Orders Reports Files};
+Auth -> Crypto; Orders -> Crypto;
+{Auth Catalog Orders Reports} -> DB [label="SQL"];
+
+}

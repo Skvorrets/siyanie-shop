@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+
+{% macro search_form(show_stock_box) %}
+<form method="get" class="row">
+  <label>Поиск <input name="q" value="{{ q }}" placeholder="название или бренд"></label>
+  <label>Категория
+    <select name="category">
+      <option value="">Все</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if c.id|string == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Бренд
+    <select name="brand">
+      <option value="">Все</option>
+      {% for b in brands %}<option value="{{ b.id }}" {% if b.id|string == brand %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Цена до, ₽ <input type="number" name="max_price" value="{{ max_price }}" min="1"></label>
+  <label class="check"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> только в наличии</label>
+  <button class="btn">Найти</button>
+</form>
+{% endmacro %}
+
+{% block content %}
+
+{% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+{% if errors %}
+  <div class="alert err">
+    <b>Данные не сохранены:</b>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h1>АИС «Сияние»</h1>
+    <p><b>Аннотация.</b> «Сияние» — информационная система интернет-магазина косметики и парфюмерии.
+      Предметная область — розничная торговля косметикой. Система решает задачу продажи товаров через сайт:
+      покупатель ищет товары, складывает их в корзину и оформляет заказ; менеджер ведёт каталог и остатки
+      и обрабатывает заказы; администратор управляет учётными записями и получает отчёты о продажах.</p>
+
+    <h2>Цель разработки</h2>
+    <p>Автоматизировать продажу косметики через интернет: учёт товаров и остатков, приём и обработку заказов,
+      формирование отчётов о продажах.</p>
+
+    <h2>Задачи</h2>
+    <ol>
+      <li>Проанализировать предметную область и существующие аналоги.</li>
+      <li>Сформулировать требования и спроектировать базу данных (не ниже 3НФ).</li>
+      <li>Разработать веб-сайт с авторизацией и разграничением прав по ролям.</li>
+      <li>Реализовать каталог с поиском и фильтрами, корзину, заказы, учёт остатков и отчёты.</li>
+      <li>Обеспечить защиту данных: хеширование паролей, шифрование телефонов и адресов, HTTPS.</li>
+      <li>Провести тестирование и подготовить документацию.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    {% if not user %}
+      <h2>Вход в систему</h2>
+      <form method="post" action="{{ url_for('login') }}" class="js-validate" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_pre }}">
+        <label>Логин
+          <input name="login" value="{{ login_value or '' }}" required minlength="3" maxlength="30"
+                 pattern="[A-Za-z0-9_]{3,30}" autocomplete="username">
+        </label>
+        <label>Пароль
+          <input type="password" name="password" required maxlength="100" autocomplete="current-password">
+        </label>
+        <div class="form-error" aria-live="polite">{{ login_error or '' }}</div>
+        <button class="btn">Войти</button>
+      </form>
+      <p class="hint">После 5 неудачных попыток вход блокируется на 5 минут.
+        Сессия закрывается после 20 минут бездействия.</p>
+
+      <h3>Тестовые учётные записи</h3>
+      <table class="tbl">
+        <tr><th>Роль</th><th>Логин</th><th>Пароль</th></tr>
+        <tr><td>Администратор</td><td>admin</td><td>Admin2026</td></tr>
+        <tr><td>Покупатель</td><td>client1</td><td>Client2026</td></tr>
+        <tr><td>Менеджер</td><td>manager1</td><td>Manager2026</td></tr>
+      </table>
+    {% else %}
+      <h2>Вы вошли</h2>
+      <div class="profile">
+        <b>{{ user.full_name }}</b><br>
+        {{ user.role_name }} · логин {{ user.login }} · телефон {{ my_phone }}
+      </div>
+      <p class="hint">Сессия хранится на сервере и завершится после 20 минут бездействия.
+        Выход — кнопка «Выход» в меню.</p>
+      <p>Теперь доступны страницы:
+        <a href="{{ url_for('about') }}">2. Описание системы</a> и
+        <a href="{{ url_for('archive') }}">3. Файловый архив</a>.</p>
+    {% endif %}
+
+    <h2>Пользователи (роли)</h2>
+    <ul>
+      <li><b>Администратор</b> — создаёт, изменяет и отключает учётные записи, смотрит и скачивает отчёты.</li>
+      <li><b>Покупатель</b> — ищет товары, добавляет в корзину, оформляет и отменяет заказы.</li>
+      <li><b>Менеджер</b> — ведёт каталог и остатки, обрабатывает заказы (меняет статус).</li>
+    </ul>
+
+    <h2>Основные функции</h2>
+    <ul>
+      <li>Каталог с поиском и фильтрами по категории, бренду, цене и наличию.</li>
+      <li>Корзина и оформление заказа с проверкой остатков на складе.</li>
+      <li>Обработка заказов: новый → собирается → передан в доставку → выдан.</li>
+      <li>Управление товарами и пользователями (добавление, изменение, удаление).</li>
+      <li>5 отчётов с выгрузкой в CSV (Excel).</li>
+    </ul>
+  </section>
+</div>
+
+{# ================= Мини-демо: Администратор ================= #}
+{% if user and user.role == 'admin' %}
+<section class="card" id="users">
+  <h2>Пользователи</h2>
+  <form method="get" class="row">
+    <label>Поиск по логину или ФИО <input name="q" value="{{ q }}"></label>
+    <label>Роль
+      <select name="role">
+        <option value="">Все</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Администратор</option>
+        <option value="client" {% if role_filter == 'client' %}selected{% endif %}>Покупатель</option>
+        <option value="manager" {% if role_filter == 'manager' %}selected{% endif %}>Менеджер</option>
+      </select>
+    </label>
+    <button class="btn">Найти</button>
+  </form>
+
+  <details class="add">
+    <summary>+ Создать учётную запись</summary>
+    <form method="post" action="{{ url_for('admin_user_add') }}" class="js-validate row" novalidate>
+      {{ token() }}
+      <label>Логин <input name="login" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30"></label>
+      <label>Пароль <input type="password" name="password" required data-strong="1" maxlength="100"></label>
+      <label>Роль
+        <select name="role" required>
+          <option value="client">Покупатель</option><option value="manager">Менеджер</option><option value="admin">Администратор</option>
+        </select>
+      </label>
+      <label>ФИО <input name="full_name" required minlength="2" maxlength="100"></label>
+      <label>Телефон <input name="phone" required placeholder="+7 999 123-45-67" pattern="\+7 \d{3} \d{3}-\d{2}-\d{2}"></label>
+      <div class="form-error"></div>
+      <button class="btn">Создать</button>
+    </form>
+  </details>
+
+  <div class="scroll">
+  <table class="tbl">
+    <caption>Учётные записи. Телефон в базе хранится в зашифрованном виде.</caption>
+    <tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Телефон</th><th>Доступ</th><th>Действия</th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.login }}</td><td>{{ u.full_name }}</td><td>{{ u.role_name }}</td><td>{{ u.phone }}</td>
+      <td>{% if u.is_active %}открыт{% else %}<span class="bad">отключён</span>{% endif %}</td>
+      <td class="actions">
+        <details>
+          <summary>Изменить</summary>
+          <form method="post" action="{{ url_for('admin_user_edit', uid=u.id) }}" class="js-validate" novalidate>
+            {{ token() }}
+            <label>ФИО <input name="full_name" value="{{ u.full_name }}" required minlength="2" maxlength="100"></label>
+            <label>Телефон <input name="phone" value="{{ u.phone }}" required pattern="\+7 \d{3} \d{3}-\d{2}-\d{2}"></label>
+            <label>Новый пароль (если нужно) <input type="password" name="password" data-strong="1" maxlength="100"></label>
+            <div class="form-error"></div>
+            <button class="btn small">Сохранить</button>
+          </form>
+        </details>
+        {% if u.id != user.user_id %}
+        <form method="post" action="{{ url_for('admin_user_toggle', uid=u.id) }}" class="inline">
+          {{ token() }}<button class="btn small light">{% if u.is_active %}Отключить{% else %}Включить{% endif %}</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}" class="inline" data-confirm="Удалить пользователя {{ u.login }}?">
+          {{ token() }}<button class="btn small danger">Удалить</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Ничего не найдено.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+
+<section class="card" id="reports">
+  <h2>Отчёты</h2>
+  {% for r in reports %}
+  <div class="scroll">
+  <table class="tbl">
+    <caption>Отчёт {{ r.num }}. {{ r.title }}
+      <a class="btn small" href="{{ url_for('admin_report_csv', num=r.num) }}">Скачать CSV</a></caption>
+    <tr>{% for c in r.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+    {% for row in r.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="{{ r.columns|length }}">Нет данных.</td></tr>{% endfor %}
+  </table>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+
+{# ================= Мини-демо: Покупатель ================= #}
+{% if user and user.role == 'client' %}
+<section class="card" id="catalog">
+  <h2>Каталог</h2>
+  {{ search_form(True) }}
+  <div class="cards">
+    {% for p in products %}
+    <div class="svc">
+      <span class="tag">{{ p.category }}</span>
+      <h3>{{ p.name }}</h3>
+      <p>{{ p.brand }} · {{ p.volume }}<br>{{ p.description }}</p>
+      <p class="price">{{ p.price }} ₽</p>
+      {% if p.stock > 0 %}
+        <p class="hint">В наличии: {{ p.stock }} шт.</p>
+        <form method="post" action="{{ url_for('cart_add') }}" class="js-validate row" novalidate>
+          {{ token() }}
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <label>Количество <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 20]|min }}" required></label>
+          <div class="form-error"></div>
+          <button class="btn">В корзину</button>
+        </form>
+      {% else %}
+        <p class="low">Нет в наличии</p>
+      {% endif %}
+    </div>
+    {% else %}
+    <p>Ничего не найдено. Измените условия поиска.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card" id="cart">
+  <h2>Корзина</h2>
+  {% if cart %}
+  <div class="scroll">
+  <table class="tbl">
+    <tr><th>Товар</th><th>Цена</th><th>Количество (0 — удалить)</th><th>Сумма</th></tr>
+    {% for c in cart %}
+    <tr>
+      <td>{{ c.name }}</td><td>{{ c.price }} ₽</td>
+      <td>
+        <form method="post" action="{{ url_for('cart_update') }}" class="inline">
+          {{ token() }}<input type="hidden" name="product_id" value="{{ c.id }}">
+          <input class="qty" type="number" name="quantity" value="{{ c.quantity }}" min="0" max="20">
+          <button class="btn small light">Обновить</button>
+        </form>
+      </td>
+      <td>{{ c.price * c.quantity }} ₽</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="total">Итого: {{ cart_total }} ₽</p>
+  <form method="post" action="{{ url_for('order_create') }}" class="js-validate row" novalidate>
+    {{ token() }}
+    <label class="wide">Адрес доставки (хранится в зашифрованном виде)
+      <input name="address" required minlength="10" maxlength="200" placeholder="Город, улица, дом, квартира">
+    </label>
+    <div class="form-error"></div>
+    <button class="btn">Оформить заказ</button>
+  </form>
+  {% else %}
+  <p>Корзина пуста. Добавьте товары из каталога.</p>
+  {% endif %}
+</section>
+
+<section class="card" id="orders">
+  <h2>Мои заказы</h2>
+  {% for o in my_orders %}
+  <div class="order">
+    <div class="order-head">
+      <b>Заказ № {{ o.id }} от {{ o.created_at }}</b>
+      <span class="status">{{ o.status }}</span>
+    </div>
+    <ul>{% for i in o.lines %}<li>{{ i.name }} — {{ i.quantity }} шт. × {{ i.price }} ₽</li>{% endfor %}</ul>
+    <div>Сумма: <b>{{ o.total }} ₽</b> · Адрес: {{ o.address }}</div>
+    {% if o.status == 'новый' %}
+    <form method="post" action="{{ url_for('order_cancel', oid=o.id) }}" class="inline" data-confirm="Отменить заказ № {{ o.id }}?">
+      {{ token() }}<button class="btn small danger">Отменить заказ</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p>У вас пока нет заказов.</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+
+{# ================= Мини-демо: Менеджер ================= #}
+{% if user and user.role == 'manager' %}
+<section class="card" id="orders">
+  <h2>Заказы</h2>
+  <form method="get" class="row">
+    <label>Статус
+      <select name="status">
+        <option value="">Все</option>
+        {% for st in statuses %}<option {% if st == status_filter %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn">Показать</button>
+  </form>
+  {% for o in orders %}
+  <div class="order">
+    <div class="order-head">
+      <b>№ {{ o.id }} от {{ o.created_at }} — {{ o.client }}, {{ o.phone }}</b>
+      <span class="status">{{ o.status }}</span>
+    </div>
+    <ul>{% for i in o.lines %}<li>{{ i.name }} — {{ i.quantity }} шт. × {{ i.price }} ₽</li>{% endfor %}</ul>
+    <div>Сумма: <b>{{ o.total }} ₽</b> · Адрес: {{ o.address }}</div>
+    {% for st in o.next %}
+    <form method="post" action="{{ url_for('manager_order_status', oid=o.id) }}" class="inline">
+      {{ token() }}<input type="hidden" name="status" value="{{ st }}">
+      <button class="btn small {% if st == 'отменён' %}danger{% endif %}">→ {{ st }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Заказов нет.</p>
+  {% endfor %}
+</section>
+
+<section class="card" id="products">
+  <h2>Товары и остатки</h2>
+  {{ search_form(True) }}
+  <details class="add">
+    <summary>+ Добавить товар</summary>
+    <form method="post" action="{{ url_for('manager_product_save') }}" class="js-validate row" novalidate>
+      {{ token() }}
+      <label>Название <input name="name" required minlength="2" maxlength="100"></label>
+      <label>Бренд <select name="brand_id">{% for b in brands %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label>
+      <label>Категория <select name="category_id">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label>Цена, ₽ <input type="number" name="price" required min="1" max="500000"></label>
+      <label>Остаток, шт. <input type="number" name="stock" required min="0" max="10000" value="0"></label>
+      <label>Объём <input name="volume" maxlength="20" placeholder="50 мл"></label>
+      <label class="wide">Описание <input name="description" maxlength="300"></label>
+      <div class="form-error"></div>
+      <button class="btn">Добавить</button>
+    </form>
+  </details>
+  <div class="scroll">
+  <table class="tbl">
+    <tr><th>Товар</th><th>Бренд</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Действия</th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.name }} <span class="hint">{{ p.volume }}</span></td><td>{{ p.brand }}</td><td>{{ p.category }}</td>
+      <td>{{ p.price }} ₽</td>
+      <td class="{% if p.stock < low_stock %}low{% endif %}">{{ p.stock }}</td>
+      <td class="actions">
+        <details>
+          <summary>Изменить</summary>
+          <form method="post" action="{{ url_for('manager_product_save', pid=p.id) }}" class="js-validate" novalidate>
+            {{ token() }}
+            <label>Название <input name="name" value="{{ p.name }}" required minlength="2" maxlength="100"></label>
+            <label>Бренд <select name="brand_id">{% for b in brands %}<option value="{{ b.id }}" {% if b.id == p.brand_id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+            <label>Категория <select name="category_id">{% for c in categories %}<option value="{{ c.id }}" {% if c.id == p.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+            <label>Цена, ₽ <input type="number" name="price" value="{{ p.price }}" required min="1" max="500000"></label>
+            <label>Остаток, шт. <input type="number" name="stock" value="{{ p.stock }}" required min="0" max="10000"></label>
+            <label>Объём <input name="volume" value="{{ p.volume }}" maxlength="20"></label>
+            <label>Описание <input name="description" value="{{ p.description }}" maxlength="300"></label>
+            <div class="form-error"></div>
+            <button class="btn small">Сохранить</button>
+          </form>
+        </details>
+        <form method="post" action="{{ url_for('manager_product_delete', pid=p.id) }}" class="inline" data-confirm="Удалить товар «{{ p.name }}»?">
+          {{ token() }}<button class="btn small danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Ничего не найдено.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

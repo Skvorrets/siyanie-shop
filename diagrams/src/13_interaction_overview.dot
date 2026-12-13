@@ -1,0 +1,16 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320"];
+st [shape=circle, label="", width=0.25, style=filled, fillcolor=black];
+i1 [label="ref: Вход в систему\n(диаграмма последовательности)"];
+d [shape=diamond, label="роль?", style=filled, fillcolor=white];
+i2 [label="ref: Оформление заказа\n(диаграмма коммуникации)"]; i3 [label="ref: Обработка заказа\nи ведение товаров"];
+i4 [label="ref: Пользователи и отчёты"]; i5 [label="ref: Выход / тайм-аут"];
+f [shape=doublecircle, label="", width=0.2, style=filled, fillcolor=black];
+st -> i1 -> d; d -> i2 [label="[покупатель]"]; d -> i3 [label="[менеджер]"]; d -> i4 [label="[админ]"];
+i2 -> i5; i3 -> i5; i4 -> i5; i5 -> f;
+
+}

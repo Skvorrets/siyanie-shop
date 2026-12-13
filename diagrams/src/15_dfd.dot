@@ -1,0 +1,22 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR;
+node [shape=box, style=filled, fillcolor="white", color="#3e3320"];
+K [label="Покупатель"]; M [label="Менеджер"]; A [label="Администратор"];
+node [shape=circle, style=filled, fillcolor="#f4ecd9", width=1.6, fixedsize=true];
+p1 [label="1.0\nАвторизация"]; p2 [label="2.0\nКаталог\nи корзина"]; p3 [label="3.0\nОформление\nзаказа"];
+p4 [label="4.0\nОбработка\nзаказов"]; p5 [label="5.0\nУчёт\nтоваров"]; p6 [label="6.0\nОтчёты"];
+node [shape=record, style=filled, fillcolor="#fbf8f1", width=1, fixedsize=false];
+D1 [label="D1 | Пользователи"]; D2 [label="D2 | Товары"]; D3 [label="D3 | Корзины"];
+D4 [label="D4 | Заказы"]; D5 [label="D5 | Сессии"];
+K -> p1 [label="логин, пароль"]; M -> p1; A -> p1; D1 -> p1 [label="хеш пароля"]; p1 -> D5;
+K -> p2 [label="запрос, фильтры"]; D2 -> p2; p2 -> D3 [label="товар, кол-во"];
+K -> p3 [label="адрес"]; D3 -> p3; p3 -> D4 [label="заказ"]; p3 -> D2 [label="списание"];
+D4 -> p4; M -> p4 [label="статус"]; p4 -> D4; p4 -> D2 [label="возврат"];
+M -> p5 [label="товары, остатки"]; p5 -> D2;
+D4 -> p6; D2 -> p6; p6 -> A [label="отчёты, CSV"];
+
+}

@@ -1,0 +1,26 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR;
+node [shape=ellipse, style=filled, fillcolor="#f4ecd9", color="#3e3320"];
+A [label="«actor»\nАдминистратор", shape=box, fillcolor=white];
+K [label="«actor»\nПокупатель", shape=box, fillcolor=white];
+M [label="«actor»\nМенеджер", shape=box, fillcolor=white];
+subgraph cluster_s { label="АИС «Сияние»"; style=rounded; color="#3e3320";
+  login [label="Войти в систему"];
+  users [label="Управлять\nучётными записями"]; reports [label="Смотреть отчёты"]; csv [label="Скачать отчёт CSV"];
+  search [label="Искать товары\n(поиск, фильтры)"]; cart [label="Работать с корзиной"];
+  order [label="Оформить заказ"]; stock [label="Проверить остатки"]; cancel [label="Отменить заказ"];
+  history [label="Смотреть свои заказы"];
+  products [label="Управлять товарами\nи остатками"]; status [label="Изменить статус заказа"];
+  docs [label="Просмотреть описание\nи файловый архив"];
+}
+A -> {login users reports docs} [arrowhead=none];
+K -> {login search cart order cancel history docs} [arrowhead=none];
+M -> {login products status search docs} [arrowhead=none];
+order -> stock [style=dashed, label="«include»", arrowhead=open];
+csv -> reports [style=dashed, label="«extend»", arrowhead=open];
+
+}

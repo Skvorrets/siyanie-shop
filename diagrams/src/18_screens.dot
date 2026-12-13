@@ -1,0 +1,19 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320"];
+p1 [label="Страница 1. Главная\nаннотация, цель, роли, функции\nформа входа"];
+err [label="Сообщение об ошибке\n(неверный логин/пароль,\nблокировка)", fillcolor="#fde8e6"];
+d1 [label="Демо: Администратор\nпользователи, отчёты, CSV"];
+d2 [label="Демо: Покупатель\nкаталог → корзина → заказы"];
+d3 [label="Демо: Менеджер\nзаказы, товары и остатки"];
+p2 [label="Страница 2. Описание системы\nоглавление с якорями"];
+p3 [label="Страница 3. Файловый архив\nсписок файлов, скачивание"];
+p1 -> err [label="ошибка"]; err -> p1;
+p1 -> d1 [label="вход: admin"]; p1 -> d2 [label="вход: client"]; p1 -> d3 [label="вход: manager"];
+{d1 d2 d3} -> p2 [label="меню"]; {d1 d2 d3} -> p3 [label="меню"];
+p2 -> p3 [dir=both]; p2 -> p1 [label="Выход / тайм-аут", style=dashed];
+
+}

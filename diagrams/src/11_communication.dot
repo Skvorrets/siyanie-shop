@@ -1,0 +1,15 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+node [shape=box, style=filled, fillcolor="#f4ecd9", color="#3e3320"];
+k [label=":Покупатель"]; b [label=":Браузер"]; a [label=":Flask app"]; cr [label=":CryptoUtils"]; db [label=":SQLite"];
+k -> b [label="1: нажать «Оформить заказ»"];
+b -> a [label="2: POST /order/create (csrf_token, адрес)"];
+a -> a [label="3: проверить сессию, роль, CSRF, адрес"];
+a -> db [label="4: SELECT корзина и остатки\n6: INSERT orders, order_items\n7: UPDATE products.stock\n8: DELETE cart_items"];
+a -> cr [label="5: encrypt(адрес)"];
+a -> b [label="9: redirect (msg=ordered)"];
+
+}

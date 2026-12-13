@@ -1,0 +1,13 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; node [shape=box3d, style=filled, fillcolor="#f4ecd9", color="#3e3320"];
+pc [label="«device»\nПК / смартфон покупателя\n\n«executionEnvironment» Браузер"];
+srv [label="«device»\nСервер PythonAnywhere\n\n«executionEnvironment» Python 3 + WSGI\nартефакты: app.py, templates/, static/"];
+db [label="«artifact»\nshop.db (SQLite)\ninstance/secret.key"];
+pc -> srv [label="HTTPS (TLS 1.2+)", dir=both];
+srv -> db [label="файловый доступ"];
+
+}

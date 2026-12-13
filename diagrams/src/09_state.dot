@@ -1,0 +1,16 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#f4ecd9", color="#3e3320"];
+st [shape=circle, label="", width=0.25, style=filled, fillcolor=black];
+n [label="Новый"]; c [label="Собирается"]; d [label="Передан\nв доставку"]; v [label="Выдан"];
+x [label="Отменён\nentry / вернуть товар на склад"];
+f [shape=doublecircle, label="", width=0.2, style=filled, fillcolor=black];
+st -> n [label="покупатель оформил\n[остатки есть]"];
+n -> c [label="менеджер"]; c -> d [label="менеджер"]; d -> v [label="менеджер"];
+n -> x [label="покупатель\nили менеджер"]; c -> x [label="менеджер"];
+v -> f; x -> f;
+
+}

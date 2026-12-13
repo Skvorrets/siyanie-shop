@@ -1,0 +1,15 @@
+digraph G {
+graph [fontname="DejaVu Sans", fontsize=12, bgcolor="white", pad=0.3, dpi=110];
+node [fontname="DejaVu Sans", fontsize=11];
+edge [fontname="DejaVu Sans", fontsize=10];
+
+node [shape=tab, style=filled, fillcolor="#f4ecd9", color="#3e3320"];
+web [label="web (templates, static)"]; routes [label="routes (app.py)"];
+catalog [label="catalog (товары, поиск)"]; orders [label="orders (корзина, заказы)"];
+security [label="security (crypto_utils.py)"]; data [label="data (SQLite, schema.sql)"];
+web -> routes [style=dashed, label="«import»"];
+routes -> {catalog orders security} [style=dashed, label="«import»"];
+catalog -> data [style=dashed, label="«access»"]; orders -> data [style=dashed, label="«access»"];
+orders -> security [style=dashed, label="«import»"];
+
+}
